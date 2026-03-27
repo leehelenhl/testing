@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Cosmic Love Match ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink:    #ff6b9d;
+      --lilac:   #c084fc;
+      --peach:   #ffb3c6;
+      --cream:   #fff5f8;
+      --rose:    #fda4af;
+      --purple:  #a855f7;
+      --deep:    #7c3aed;
+      --text:    #4a1942;
+      --card:    rgba(255,255,255,0.75);
+      --shadow:  0 8px 32px rgba(200,100,150,0.18);
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 40%, #ede7f6 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Floating hearts ── */
+    .hearts-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .heart {
+      position: absolute;
+      font-size: 1.4rem;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.45; }
+      90%  { opacity: 0.35; }
+      100% { transform: translateY(-10vh) rotate(20deg); opacity: 0; }
+    }
+
+    /* ── Layout ── */
+    .app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    /* ── Header ── */
+    header { text-align: center; margin-bottom: 32px; }
+    header h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 6px;
+    }
+    header p { color: var(--purple); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.04em; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: 2.5px solid var(--peach);
+      border-radius: 50px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--purple);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { border-color: var(--pink); color: var(--pink); transform: translateY(-2px); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pink), var(--lilac));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(255,107,157,0.4);
+      transform: translateY(-2px);
+    }
+
+    /* ── Panel ── */
+    .panel { display: none; animation: fadeIn 0.35s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid rgba(255,255,255,0.7);
+    }
+
+    /* ── Person form ── */
+    .person-icon { font-size: 3.5rem; text-align: center; margin-bottom: 8px; }
+    .person-title {
+      text-align: center;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.4rem;
+      color: var(--pink);
+      margin-bottom: 22px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--purple);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--peach);
+      border-radius: 14px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255,255,255,0.9);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255,107,157,0.15);
+    }
+
+    /* ── Zodiac result badge ── */
+    .zodiac-badge {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(255,107,157,0.12), rgba(192,132,252,0.12));
+      border: 2px solid var(--peach);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-top: 20px;
+    }
+    .zodiac-badge.show { display: flex; animation: fadeIn 0.3s ease; }
+    .zodiac-badge .sign-emoji { font-size: 3rem; }
+    .zodiac-badge .sign-info h3 {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.2rem;
+      color: var(--pink);
+    }
+    .zodiac-badge .sign-info p { font-size: 0.85rem; color: var(--purple); font-weight: 600; }
+    .zodiac-badge .sign-info .traits { font-size: 0.82rem; color: #888; margin-top: 4px; }
+
+    /* ── Compatibility panel ── */
+    .compat-header { text-align: center; margin-bottom: 24px; }
+    .compat-header .vs-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 10px;
+      font-size: 2.8rem;
+    }
+    .compat-header .vs { font-size: 1rem; font-weight: 700; color: var(--lilac); }
+
+    .missing-msg {
+      text-align: center;
+      color: var(--purple);
+      font-weight: 600;
+      padding: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* ── Score ring ── */
+    .score-section { text-align: center; margin-bottom: 28px; }
+    .ring-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 10px; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #fce4ec; stroke-width: 10; }
+    .ring-fg {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke: url(#scoreGrad);
+      transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-label .score-num {
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      color: var(--pink);
+      line-height: 1;
+    }
+    .ring-label .score-pct { font-size: 0.7rem; font-weight: 700; color: var(--lilac); }
+    .score-label { font-weight: 700; font-size: 1.1rem; color: var(--purple); }
+
+    /* ── Category bars ── */
+    .categories { margin-bottom: 24px; }
+    .cat-item { margin-bottom: 14px; }
+    .cat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .cat-name { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .cat-score { font-weight: 700; font-size: 0.88rem; color: var(--pink); }
+    .bar-bg { height: 8px; background: #fce4ec; border-radius: 99px; overflow: hidden; }
+    .bar-fg {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--pink), var(--lilac));
+      transition: width 1.1s cubic-bezier(0.4,0,0.2,1);
+      width: 0;
+    }
+
+    /* ── Analysis section ── */
+    .analysis-section { }
+    .analysis-section h3 {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.1rem;
+      color: var(--pink);
+      margin-bottom: 10px;
+    }
+    .analysis-section p {
+      font-size: 0.93rem;
+      line-height: 1.7;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .tip-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      background: linear-gradient(135deg, rgba(255,107,157,0.15), rgba(192,132,252,0.15));
+      border: 1.5px solid var(--peach);
+      border-radius: 50px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1.5px dashed var(--peach); margin: 22px 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 400px) {
+      .tab-btn { font-size: 0.78rem; padding: 10px 5px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsContainer"></div>
+
+<div class="app">
+  <header>
+    <h1>✨ Cosmic Love Match ✨</h1>
+    <p>Discover your star-written destiny together 💫</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="person1">💖 Person 1</button>
+    <button class="tab-btn" data-tab="person2">💜 Person 2</button>
+    <button class="tab-btn" data-tab="compat">🌟 Our Match</button>
+  </div>
+
+  <!-- Person 1 -->
+  <div class="panel active" id="panel-person1">
+    <div class="card">
+      <div class="person-icon">🌸</div>
+      <div class="person-title">About You</div>
+
+      <div class="field">
+        <label>💕 Your Name</label>
+        <input type="text" id="name1" placeholder="Enter your name..." oninput="updatePerson(1)" />
+      </div>
+      <div class="field">
+        <label>🎂 Your Birthday</label>
+        <input type="date" id="dob1" onchange="updatePerson(1)" />
+      </div>
+
+      <div class="zodiac-badge" id="badge1">
+        <span class="sign-emoji" id="emoji1"></span>
+        <div class="sign-info">
+          <h3 id="signName1"></h3>
+          <p id="signDates1"></p>
+          <p class="traits" id="signTraits1"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Person 2 -->
+  <div class="panel" id="panel-person2">
+    <div class="card">
+      <div class="person-icon">🌹</div>
+      <div class="person-title">About Them</div>
+
+      <div class="field">
+        <label>💕 Their Name</label>
+        <input type="text" id="name2" placeholder="Enter their name..." oninput="updatePerson(2)" />
+      </div>
+      <div class="field">
+        <label>🎂 Their Birthday</label>
+        <input type="date" id="dob2" onchange="updatePerson(2)" />
+      </div>
+
+      <div class="zodiac-badge" id="badge2">
+        <span class="sign-emoji" id="emoji2"></span>
+        <div class="sign-info">
+          <h3 id="signName2"></h3>
+          <p id="signDates2"></p>
+          <p class="traits" id="signTraits2"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compatibility -->
+  <div class="panel" id="panel-compat">
+    <div class="card">
+      <div id="compat-content">
+        <p class="missing-msg">💌 Enter both birthdays to reveal your cosmic connection...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+
+const SIGNS = [
+  { name: "Aries",       emoji: "♈", dates: "Mar 21 – Apr 19", element: "Fire",  modality: "Cardinal", ruling: "Mars",    traits: "Bold, passionate, adventurous" },
+  { name: "Taurus",      emoji: "♉", dates: "Apr 20 – May 20", element: "Earth", modality: "Fixed",    ruling: "Venus",   traits: "Sensual, patient, devoted" },
+  { name: "Gemini",      emoji: "♊", dates: "May 21 – Jun 20", element: "Air",   modality: "Mutable",  ruling: "Mercury", traits: "Witty, curious, playful" },
+  { name: "Cancer",      emoji: "♋", dates: "Jun 21 – Jul 22", element: "Water", modality: "Cardinal", ruling: "Moon",    traits: "Nurturing, intuitive, romantic" },
+  { name: "Leo",         emoji: "♌", dates: "Jul 23 – Aug 22", element: "Fire",  modality: "Fixed",    ruling: "Sun",     traits: "Generous, warm, radiant" },
+  { name: "Virgo",       emoji: "♍", dates: "Aug 23 – Sep 22", element: "Earth", modality: "Mutable",  ruling: "Mercury", traits: "Caring, thoughtful, devoted" },
+  { name: "Libra",       emoji: "♎", dates: "Sep 23 – Oct 22", element: "Air",   modality: "Cardinal", ruling: "Venus",   traits: "Charming, loving, harmonious" },
+  { name: "Scorpio",     emoji: "♏", dates: "Oct 23 – Nov 21", element: "Water", modality: "Fixed",    ruling: "Pluto",   traits: "Intense, magnetic, loyal" },
+  { name: "Sagittarius", emoji: "♐", dates: "Nov 22 – Dec 21", element: "Fire",  modality: "Mutable",  ruling: "Jupiter", traits: "Free-spirited, optimistic, fun" },
+  { name: "Capricorn",   emoji: "♑", dates: "Dec 22 – Jan 19", element: "Earth", modality: "Cardinal", ruling: "Saturn",  traits: "Reliable, ambitious, tender" },
+  { name: "Aquarius",    emoji: "♒", dates: "Jan 20 – Feb 18", element: "Air",   modality: "Fixed",    ruling: "Uranus",  traits: "Unique, open-minded, loyal" },
+  { name: "Pisces",      emoji: "♓", dates: "Feb 19 – Mar 20", element: "Water", modality: "Mutable",  ruling: "Neptune", traits: "Dreamy, empathetic, romantic" },
+];
+
+// Index 0 = Aries ... 11 = Pisces
+const ELEMENT_COMPAT = {
+  "Fire-Fire":   90, "Fire-Air":    85, "Fire-Earth":  50, "Fire-Water":  45,
+  "Earth-Earth": 88, "Earth-Water": 82, "Earth-Air":   52, "Earth-Fire":  50,
+  "Air-Air":     87, "Air-Fire":    85, "Air-Water":   55, "Air-Earth":   52,
+  "Water-Water": 89, "Water-Earth": 82, "Water-Fire":  45, "Water-Air":   55,
+};
+
+const MODALITY_COMPAT = {
+  "Cardinal-Cardinal": 65, "Fixed-Fixed": 60, "Mutable-Mutable": 75,
+  "Cardinal-Fixed": 70,    "Fixed-Cardinal": 70,
+  "Cardinal-Mutable": 80,  "Mutable-Cardinal": 80,
+  "Fixed-Mutable": 75,     "Mutable-Fixed": 75,
+};
+
+// Specific pairings with special overrides (indices sorted low-high)
+const SPECIAL = {
+  "1-7": { love: 98, label: "Soulmate Energy 💞" },  // Taurus-Scorpio
+  "1-5": { love: 94, label: "Heaven-Sent 🌸" },       // Taurus-Virgo
+  "3-7": { love: 96, label: "Deeply Bonded 🌊" },     // Cancer-Scorpio
+  "3-11": { love: 93, label: "Dream Together 🌙" },   // Cancer-Pisces
+  "0-4": { love: 91, label: "Sparks Fly 🔥" },        // Aries-Leo
+  "4-8": { love: 89, label: "Wild Hearts 🌟" },        // Leo-Sagittarius
+  "5-9": { love: 92, label: "Perfect Harmony 🌿" },   // Virgo-Capricorn
+  "6-10": { love: 90, label: "Kindred Spirits 🦋" },  // Libra-Aquarius
+  "2-6": { love: 88, label: "Charmed Romance 💫" },   // Gemini-Libra
+  "2-10": { love: 87, label: "Intellectual Love 📚" },// Gemini-Aquarius
+  "7-11": { love: 95, label: "Mystic Union 🔮" },     // Scorpio-Pisces
+  "0-8": { love: 88, label: "Adventure Partners 🗺️" },// Aries-Sagittarius
+  "1-9": { love: 90, label: "Rock-Solid Love 🏔️" },  // Taurus-Capricorn
+  "0-6": { love: 52, label: "Opposites Attract 🌗" }, // Aries-Libra (opp)
+  "3-9": { love: 55, label: "Growth Challenge 🌱" },  // Cancer-Capricorn (opp)
+  "4-10": { love: 50, label: "Magnetic Tension ⚡" }, // Leo-Aquarius (opp)
+  "5-11": { love: 53, label: "Dreamy Contrast 🌈" },  // Virgo-Pisces (opp)
+};
+
+const LABELS = [
+  [0,  30,  "Ships Passing 🌑"],
+  [30, 55,  "Growth Journey 🌱"],
+  [55, 68,  "Sweet Potential 🌷"],
+  [68, 80,  "Lovely Match 💕"],
+  [80, 90,  "Starry Romance 🌟"],
+  [90, 101, "Cosmic Soulmates 💞"],
+];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function getSign(dob) {
+  const d = new Date(dob);
+  const m = d.getMonth() + 1, day = d.getDate();
+  const idx = [
+    m===3&&day>=21||m===4&&day<=19, m===4&&day>=20||m===5&&day<=20,
+    m===5&&day>=21||m===6&&day<=20, m===6&&day>=21||m===7&&day<=22,
+    m===7&&day>=23||m===8&&day<=22, m===8&&day>=23||m===9&&day<=22,
+    m===9&&day>=23||m===10&&day<=22,m===10&&day>=23||m===11&&day<=21,
+    m===11&&day>=22||m===12&&day<=21,m===12&&day>=22||m===1&&day<=19,
+    m===1&&day>=20||m===2&&day<=18, true
+  ].findIndex(Boolean);
+  return idx >= 0 ? idx : 11;
+}
+
+function elementKey(a, b) {
+  return `${SIGNS[a].element}-${SIGNS[b].element}`;
+}
+function modalityKey(a, b) {
+  return `${SIGNS[a].modality}-${SIGNS[b].modality}`;
+}
+function specialKey(a, b) {
+  return [a,b].sort((x,y)=>x-y).join('-');
+}
+
+function calcScores(idxA, idxB) {
+  const sk = specialKey(idxA, idxB);
+  const override = SPECIAL[sk];
+
+  const elemScore = ELEMENT_COMPAT[elementKey(idxA, idxB)] ?? 60;
+  const modalScore = MODALITY_COMPAT[modalityKey(idxA, idxB)] ?? 70;
+
+  let love, romance, communication, emotional, longterm;
+
+  if (override) {
+    love = override.love;
+  } else if (idxA === idxB) {
+    love = 78; // same sign
+  } else {
+    love = Math.round(elemScore * 0.55 + modalScore * 0.45);
+  }
+
+  // Derive other scores with small deltas
+  romance = Math.min(100, Math.max(20, love + (elemScore > 75 ? 8 : -5)));
+  communication = Math.min(100, Math.max(20, Math.round(modalScore * 0.65 + elemScore * 0.35)));
+  emotional = Math.min(100, Math.max(20, Math.round(elemScore * 0.4 + modalScore * 0.3 + love * 0.3)));
+  longterm = Math.min(100, Math.max(20, Math.round(love * 0.5 + modalScore * 0.3 + elemScore * 0.2)));
+
+  const label = override?.label ?? LABELS.find(([lo, hi]) => love >= lo && love < hi)?.[2] ?? "Lovely Match 💕";
+
+  return { love, romance, communication, emotional, longterm, label };
+}
+
+function buildAnalysis(a, b, scores, nameA, nameB) {
+  const sA = SIGNS[a], sB = SIGNS[b];
+  const sameEl = sA.element === sB.element;
+  const sameMode = sA.modality === sB.modality;
+
+  const intros = [
+    `${nameA || sA.name} and ${nameB || sB.name} share a connection written in the stars! `,
+    `When ${sA.emoji} ${sA.name} meets ${sB.emoji} ${sB.name}, the universe takes notice. `,
+    `The cosmos smile upon ${nameA || "you two"} — what a beautiful pairing! `,
+  ];
+  const intro = intros[Math.floor(Math.random() * intros.length)];
+
+  let body = "";
+  if (sameEl) {
+    body = `You both belong to the ${sA.element} element, creating an instant sense of understanding and shared energy. Life together feels natural and effortless.`;
+  } else if (["Fire-Air","Air-Fire"].includes(elementKey(a,b))) {
+    body = `Your ${sA.element} and ${sB.element} energies fan each other's flames! You inspire, excite, and bring out the very best in one another.`;
+  } else if (["Earth-Water","Water-Earth"].includes(elementKey(a,b))) {
+    body = `${sA.element} and ${sB.element} nurture each other beautifully — you are each other's anchor and safe harbour, building a love that truly lasts.`;
+  } else if (scores.love >= 80) {
+    body = `Despite your differences, ${sA.element} and ${sB.element} create a wonderful balance. Your unique energies complement rather than clash, making every day an adventure.`;
+  } else {
+    body = `${sA.element} and ${sB.element} is a pairing that asks for patience and curiosity. With open hearts you'll discover depths of love that surprise you both.`;
+  }
+
+  const tips = [];
+  if (scores.communication >= 75) tips.push("💬 Great communicators");
+  if (scores.romance >= 80) tips.push("🌹 Deeply romantic");
+  if (scores.emotional >= 75) tips.push("🫶 Emotionally in tune");
+  if (sameMode) tips.push("🔄 Matched pace & rhythm");
+  if (sameEl) tips.push("✨ Same elemental energy");
+  if (scores.longterm >= 80) tips.push("🏡 Built for the long haul");
+  if (scores.love >= 90) tips.push("💞 Soulmate potential");
+  if (tips.length === 0) tips.push("🌱 Room to grow together", "💪 Challenge makes you stronger");
+
+  return { intro, body, tips };
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+
+const state = { dob1: null, dob2: null, name1: "", name2: "" };
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'compat') renderCompat();
+  });
+});
+
+// ── Person update ─────────────────────────────────────────────────────────────
+
+function updatePerson(n) {
+  const dob = document.getElementById(`dob${n}`).value;
+  const name = document.getElementById(`name${n}`).value;
+  state[`dob${n}`] = dob || null;
+  state[`name${n}`] = name;
+
+  const badge = document.getElementById(`badge${n}`);
+  if (dob) {
+    const idx = getSign(dob);
+    const s = SIGNS[idx];
+    document.getElementById(`emoji${n}`).textContent = s.emoji;
+    document.getElementById(`signName${n}`).textContent = s.name;
+    document.getElementById(`signDates${n}`).textContent = `${s.dates} · ${s.element} · ${s.ruling}`;
+    document.getElementById(`signTraits${n}`).textContent = s.traits;
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+}
+
+// ── Compatibility render ──────────────────────────────────────────────────────
+
+function renderCompat() {
+  const el = document.getElementById('compat-content');
+  if (!state.dob1 || !state.dob2) {
+    el.innerHTML = `<p class="missing-msg">💌 Enter both birthdays to reveal your cosmic connection...</p>`;
+    return;
+  }
+
+  const idxA = getSign(state.dob1), idxB = getSign(state.dob2);
+  const sA = SIGNS[idxA], sB = SIGNS[idxB];
+  const scores = calcScores(idxA, idxB);
+  const { intro, body, tips } = buildAnalysis(idxA, idxB, scores, state.name1, state.name2);
+
+  const nameA = state.name1 || sA.name;
+  const nameB = state.name2 || sB.name;
+
+  const circumference = 2 * Math.PI * 54;
+  const offset = circumference - (scores.love / 100) * circumference;
+
+  const cats = [
+    { label: "💘 Romance",       val: scores.romance },
+    { label: "💬 Communication", val: scores.communication },
+    { label: "🫶 Emotional Bond",val: scores.emotional },
+    { label: "🏡 Long-term",     val: scores.longterm },
+  ];
+
+  el.innerHTML = `
+    <div class="compat-header">
+      <div class="vs-row">
+        <span title="${sA.name}">${sA.emoji}</span>
+        <span class="vs">💗</span>
+        <span title="${sB.name}">${sB.emoji}</span>
+      </div>
+      <p style="font-weight:700; color:var(--purple); font-size:0.9rem;">${nameA} &amp; ${nameB}</p>
+    </div>
+
+    <div class="score-section">
+      <div class="ring-wrap">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:var(--pink)" />
+              <stop offset="100%" style="stop-color:var(--lilac)" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="65" cy="65" r="54" />
+          <circle class="ring-fg" cx="65" cy="65" r="54"
+            stroke-dasharray="${circumference}"
+            stroke-dashoffset="${circumference}"
+            id="ringFg" />
+        </svg>
+        <div class="ring-label">
+          <span class="score-num" id="scoreNum">0</span>
+          <span class="score-pct">/ 100</span>
+        </div>
+      </div>
+      <div class="score-label">${scores.label}</div>
+    </div>
+
+    <div class="categories">
+      ${cats.map((c, i) => `
+        <div class="cat-item">
+          <div class="cat-row">
+            <span class="cat-name">${c.label}</span>
+            <span class="cat-score">${c.val}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fg" id="bar${i}" style="width:0%"></div></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <hr class="divider" />
+
+    <div class="analysis-section">
+      <h3>💌 Your Love Story</h3>
+      <p><strong>${intro}</strong>${body}</p>
+      <div class="tip-chips">
+        ${tips.map(t => `<span class="chip">${t}</span>`).join('')}
+      </div>
+    </div>
+  `;
+
+  // Animate ring & bars after paint
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const ring = document.getElementById('ringFg');
+      if (ring) ring.style.strokeDashoffset = offset;
+      // Count up number
+      let cur = 0;
+      const target = scores.love;
+      const step = () => {
+        cur = Math.min(cur + 2, target);
+        const numEl = document.getElementById('scoreNum');
+        if (numEl) numEl.textContent = cur;
+        if (cur < target) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      // Bars
+      cats.forEach((c, i) => {
+        const bar = document.getElementById(`bar${i}`);
+        if (bar) bar.style.width = c.val + '%';
+      });
+    }, 80);
+  });
+}
+
+// ── Floating hearts ───────────────────────────────────────────────────────────
+
+(function spawnHearts() {
+  const container = document.getElementById('heartsContainer');
+  const symbols = ['💕', '💖', '💗', '✨', '🌸', '💫', '🌟', '💞', '🫧'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (9 + Math.random() * 12) + 's';
+    h.style.animationDelay = (Math.random() * 14) + 's';
+    h.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+    container.appendChild(h);
+  }
+})();
+</script>
+</body>
+</html>
